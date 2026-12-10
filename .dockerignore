@@ -3,7 +3,7 @@ node_modules
 .local
 .agents
 attached_assets
-artifacts/mockup-sandbox
+artifacts/mockup-sandbox/src
 artifacts/shropshire-prestige/dist
 artifacts/api-server/dist
 *.log
