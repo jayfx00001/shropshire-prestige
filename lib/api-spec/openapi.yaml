@@ -1,0 +1,388 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: Shropshire Prestige API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: vehicles
+    description: Vehicle inventory operations
+  - name: enquiries
+    description: Customer enquiry and viewing booking operations
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /vehicles:
+    get:
+      operationId: listVehicles
+      tags: [vehicles]
+      summary: List vehicles in stock
+      description: Returns the dealership vehicle inventory with optional filtering and sorting
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+          description: Free-text search across make, model, variant, and colour
+        - name: make
+          in: query
+          schema:
+            type: string
+          description: Filter by manufacturer make
+        - name: bodyStyle
+          in: query
+          schema:
+            type: string
+          description: Filter by body style (Coupe, SUV, Saloon, Estate, Convertible, Hatchback)
+        - name: fuelType
+          in: query
+          schema:
+            type: string
+          description: Filter by fuel type (Petrol, Diesel, Hybrid, Electric)
+        - name: minPrice
+          in: query
+          schema:
+            type: integer
+          description: Minimum price in GBP
+        - name: maxPrice
+          in: query
+          schema:
+            type: integer
+          description: Maximum price in GBP
+        - name: featured
+          in: query
+          schema:
+            type: boolean
+          description: Filter to featured vehicles only
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [featured, price_asc, price_desc, mileage_asc, year_desc]
+          description: Sort order for results
+      responses:
+        "200":
+          description: List of matching vehicles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Vehicle"
+
+  /vehicles/summary:
+    get:
+      operationId: getVehicleSummary
+      tags: [vehicles]
+      summary: Get showroom stock summary
+      description: Returns aggregate statistics, available makes, body styles, and price bounds for the showroom inventory
+      responses:
+        "200":
+          description: Showroom stock summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VehicleSummary"
+
+  /vehicles/{slug}:
+    get:
+      operationId: getVehicleBySlug
+      tags: [vehicles]
+      summary: Get vehicle details by slug
+      description: Returns full details, specifications, and features for a single vehicle
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+          description: URL-friendly unique slug of the vehicle
+      responses:
+        "200":
+          description: Vehicle details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Vehicle"
+        "404":
+          description: Vehicle not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /enquiries:
+    post:
+      operationId: createEnquiry
+      tags: [enquiries]
+      summary: Submit a customer enquiry or viewing request
+      description: Persists a viewing appointment, finance enquiry, part-exchange valuation, or general message
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EnquiryInput"
+      responses:
+        "201":
+          description: Enquiry created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Enquiry"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    Vehicle:
+      type: object
+      required:
+        - id
+        - slug
+        - make
+        - model
+        - variant
+        - year
+        - registrationPlate
+        - priceGbp
+        - mileage
+        - fuelType
+        - transmission
+        - bodyStyle
+        - engineSize
+        - powerBhp
+        - drivetrain
+        - exteriorColour
+        - interiorTrim
+        - doors
+        - previousOwners
+        - serviceHistory
+        - ulezCompliant
+        - status
+        - featured
+        - summary
+        - description
+        - features
+        - imageUrl
+        - galleryImages
+        - createdAt
+      properties:
+        id:
+          type: integer
+        slug:
+          type: string
+        make:
+          type: string
+        model:
+          type: string
+        variant:
+          type: string
+        year:
+          type: integer
+        registrationPlate:
+          type: string
+        priceGbp:
+          type: integer
+        mileage:
+          type: integer
+        fuelType:
+          type: string
+        transmission:
+          type: string
+        bodyStyle:
+          type: string
+        engineSize:
+          type: string
+        powerBhp:
+          type: integer
+        drivetrain:
+          type: string
+        exteriorColour:
+          type: string
+        interiorTrim:
+          type: string
+        doors:
+          type: integer
+        previousOwners:
+          type: integer
+        serviceHistory:
+          type: string
+        ulezCompliant:
+          type: boolean
+        status:
+          type: string
+          enum: [available, reserved, sold]
+        featured:
+          type: boolean
+        summary:
+          type: string
+        description:
+          type: string
+        features:
+          type: array
+          items:
+            type: string
+        imageUrl:
+          type: string
+        galleryImages:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+
+    FacetCount:
+      type: object
+      required:
+        - name
+        - count
+      properties:
+        name:
+          type: string
+        count:
+          type: integer
+
+    VehicleSummary:
+      type: object
+      required:
+        - totalVehicles
+        - availableCount
+        - minPriceGbp
+        - maxPriceGbp
+        - averageMileage
+        - makes
+        - bodyStyles
+        - fuelTypes
+      properties:
+        totalVehicles:
+          type: integer
+        availableCount:
+          type: integer
+        minPriceGbp:
+          type: integer
+        maxPriceGbp:
+          type: integer
+        averageMileage:
+          type: integer
+        makes:
+          type: array
+          items:
+            $ref: "#/components/schemas/FacetCount"
+        bodyStyles:
+          type: array
+          items:
+            $ref: "#/components/schemas/FacetCount"
+        fuelTypes:
+          type: array
+          items:
+            $ref: "#/components/schemas/FacetCount"
+
+    EnquiryInput:
+      type: object
+      required:
+        - enquiryType
+        - name
+        - email
+        - message
+      properties:
+        vehicleId:
+          type: ["integer", "null"]
+        vehicleTitle:
+          type: ["string", "null"]
+        enquiryType:
+          type: string
+          enum: [viewing, finance, part_exchange, general]
+        name:
+          type: string
+          minLength: 1
+        email:
+          type: string
+          format: email
+        phone:
+          type: ["string", "null"]
+        preferredDate:
+          type: ["string", "null"]
+        partExchangeReg:
+          type: ["string", "null"]
+        partExchangeMileage:
+          type: ["integer", "null"]
+        message:
+          type: string
+          minLength: 1
+
+    Enquiry:
+      type: object
+      required:
+        - id
+        - referenceCode
+        - enquiryType
+        - name
+        - email
+        - message
+        - createdAt
+      properties:
+        id:
+          type: integer
+        referenceCode:
+          type: string
+        vehicleId:
+          type: ["integer", "null"]
+        vehicleTitle:
+          type: ["string", "null"]
+        enquiryType:
+          type: string
+          enum: [viewing, finance, part_exchange, general]
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: ["string", "null"]
+        preferredDate:
+          type: ["string", "null"]
+        partExchangeReg:
+          type: ["string", "null"]
+        partExchangeMileage:
+          type: ["integer", "null"]
+        message:
+          type: string
+        createdAt:
+          type: string

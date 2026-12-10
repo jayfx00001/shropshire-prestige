@@ -1,0 +1,9 @@
+node_modules
+.git
+.local
+.agents
+attached_assets
+artifacts/mockup-sandbox
+artifacts/shropshire-prestige/dist
+artifacts/api-server/dist
+*.log
