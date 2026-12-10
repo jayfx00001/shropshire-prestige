@@ -3,12 +3,32 @@ import { ArrowRight } from "lucide-react";
 import { PageHeader } from "@/components/site-layout";
 import { imagePath } from "@/lib/dealership-config";
 
-const standards = [
-  ["Inspection", "A documented multi-point inspection on a ramp, not a walk-round. Tyres, brakes, fluids, electronics, underside."],
-  ["Paperwork", "HPI clear, MOT history checked, service book verified against invoices where held."],
-  ["Paint & interior", "Decontamination wash, machine enhancement where needed, leather cleaned and fed, glass polished."],
-  ["Photography", "Shot in-bay under the same linear lighting you'll view it under. What you see online is what's waiting."],
-  ["Handover", "Fuelled, valeted and explained. Collection in Shropshire, or delivered on a covered transporter."],
+const standards: { title: string; paragraphs: string[] }[] = [
+  {
+    title: "Comprehensive vehicle inspection",
+    paragraphs: [
+      "Every vehicle undergoes a thorough, documented multi-point inspection, including a detailed examination on a vehicle lift.",
+      "Our inspection covers the engine, transmission, braking system, steering, suspension, tyres, wheels, fluid levels, electrical systems and onboard diagnostics. Particular attention is given to the underbody, structural integrity, signs of corrosion, fluid leaks and previous repairs.",
+      "A road test is also undertaken to assess driving performance, handling, braking and overall refinement.",
+      "Any identified issues are assessed and addressed as necessary during our preparation process, ensuring every vehicle meets the standards expected of Shropshire Prestige.",
+    ],
+  },
+  {
+    title: "Paperwork",
+    paragraphs: ["HPI clear, MOT history checked, service book verified against invoices where held."],
+  },
+  {
+    title: "Paint & interior",
+    paragraphs: ["Decontamination wash, machine enhancement where needed, leather cleaned and fed, glass polished."],
+  },
+  {
+    title: "Photography",
+    paragraphs: ["Shot in-bay under the same linear lighting you'll view it under. What you see online is what's waiting."],
+  },
+  {
+    title: "Handover",
+    paragraphs: ["Fuelled, valeted and explained. Collection in Shropshire, or delivered on a covered transporter."],
+  },
 ];
 
 export default function About() {
@@ -38,10 +58,17 @@ export default function About() {
             <img src={imagePath("unit-detail.jpg")} alt="Shropshire Prestige detailing" className="mt-10 w-full aspect-square object-cover" loading="lazy" />
           </div>
           <ol className="md:col-span-7 md:col-start-6">
-            {standards.map(([t, d], i) => (
-              <li key={t} className="grid grid-cols-[3.5rem_1fr] gap-4 py-7 border-t border-white/10 rise" style={{ animationDelay: `${i * 80}ms` }}>
+            {standards.map(({ title, paragraphs }, i) => (
+              <li key={title} className="grid grid-cols-[3.5rem_1fr] gap-4 py-7 border-t border-white/10 rise" style={{ animationDelay: `${i * 80}ms` }}>
                 <span className="font-data text-accent">{String(i + 1).padStart(2, "0")}</span>
-                <div><h3 className="font-display text-xl text-white">{t}</h3><p className="text-secondary-foreground/65 mt-2">{d}</p></div>
+                <div>
+                  <h3 className="font-display text-xl text-white">{title}</h3>
+                  <div className="text-secondary-foreground/65 mt-2 space-y-3 leading-relaxed">
+                    {paragraphs.map((p) => (
+                      <p key={p}>{p}</p>
+                    ))}
+                  </div>
+                </div>
               </li>
             ))}
           </ol>
